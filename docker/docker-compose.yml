@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ..:/app
+    # Comando para arrancar FastAPI con recarga automática en desarrollo
+    command: uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
+
+  dashboard:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      - "8501:8501"
+    volumes:
+      - ..:/app
+    environment:
+      - API_URL=http://api:8000/predict
+    command: streamlit run src/app.py --server.port 8501 --server.address 0.0.0.0 --client.showErrorDetails false
+    depends_on:
+      - api
